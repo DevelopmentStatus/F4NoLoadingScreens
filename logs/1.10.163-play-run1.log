@@ -1,0 +1,235 @@
+[        0.7] [38492] F4NoLoadingScreens 0.9.1, runtime 010A0A30, F4SE 00060170
+[        1.0] [38492] bQuickExit=1 iDoorScriptMs=10
+[        1.1] [38492] bSkipTextureWait=1 bFastLoadLoop=1 bPreloadDoors=1 iHoldDoorMs=3000
+[        2.8] [38492] ready, 20 hooks
+[       97.7] [38492] F4SE message: PostLoad
+[       97.8] [38492] F4SE message: PostPostLoad
+[     1314.2] [38492] - ShowLoadingMenu toInterior=0 simple=1 quiet=0 loading 0->1  25.5 ms
+[     1318.4] [23636] first loading screen frame, 29.8 ms after ShowLoadingMenu
+[     1795.0] [38492] - HideLoadingMenu skipFadeUp=0 fade=-1.00 closeFader=0  464.7 ms
+[     1795.1] [38492] - load took 506.3 ms, 1 loading frames drawn, 1 replaced, 0 skipped, 0 not replaced, held frame was 631 ms old at the start
+[     3397.4] [37492] - LoadQueuedPriority(5) waited 2.4 ms, 1 passes, 1.1 ms working
+[     4867.1] [37492] F4SE message: GameDataReady
+[     4867.5] [37492] F4SE message: GameLoaded
+[     4867.5] [37492] settings: bPreloadLinkedAreas=0 fTeleportPreloadDistance=4096 uInterior Cell Buffer=6
+[    30172.6] [ 8500] FRAME GAP 185.7 ms
+[    37324.0] [ 8180] FRAME GAP 1649.6 ms
+[    53802.3] [33660] FRAME GAP 127.6 ms
+[    53807.7] [17452] F4SE message: PreLoadGame
+[    53809.7] [17452] - ShowLoadingMenu toInterior=0 simple=0 quiet=0 loading 0->1  1.8 ms
+[    53810.2] [23636] first loading screen frame, 2.4 ms after ShowLoadingMenu
+[    53865.1] [17452] > PositionPlayer interior 0005E62F state=0
+[    53865.2] [17452]   > LoadInterior interior 0005E62F state=0
+[    53869.5] [17452]     - ShowLoadingMenu toInterior=1 simple=0 quiet=0 loading 1->1  0.0 ms
+[    53871.6] [17452]   < LoadInterior  6.4 ms
+[    53871.7] [17452] < PositionPlayer  6.6 ms
+[    54811.0] [17452] - waiting 51 ms: 734 at this priority, 734 queued in all, 0 to finish, 0 external, models done, 32 passes, 1 ms working, 0.1:408 0.2:325 0.4:1
+[    54961.2] [17452] - waiting 201 ms: 326 at this priority, 326 queued in all, 0 to finish, 0 external, models done, 129 passes, 1 ms working, 0.2:325 0.4:1
+[    55112.4] [17452] - waiting 352 ms: 1 at this priority, 1 queued in all, 0 to finish, 0 external, models done, 206 passes, 33 ms working, 0.4:1
+[    55266.5] [17452] - waiting 506 ms: 2 at this priority, 2 queued in all, 1 to finish, 0 external, models done, 255 passes, 113 ms working, 0.2:1 0.4:1
+[    55374.3] [17452] - LoadQueuedPriority(5) waited 613.8 ms, 260 passes, 215.0 ms working
+[    55557.5] [17452] F4SE message: PostLoadGame
+[    55557.5] [17452] > EndLoadGame 
+[    55824.7] [17452]   - ForceUpdateTextures skipped
+[    55826.0] [17452]   - LoadQueuedPriority(5) waited 1.2 ms, 1 passes, 0.0 ms working
+[    55833.2] [17452]   - HideLoadingMenu skipFadeUp=0 fade=-1.00 closeFader=0  7.2 ms
+[    55833.2] [17452]   - load took 2025.3 ms, 132 loading frames drawn, 8 replaced, 124 skipped, 0 not replaced, held frame was 133 ms old at the start
+[    55855.7] [17452] < EndLoadGame  298.1 ms
+[    55860.4] [ 8500] FRAME GAP 2058.2 ms
+[    55865.7] [23636] preload: outside 0000003C cell -18,18
+[    58638.7] [24208] - StartLoadingScreenFade out=1 seconds=0.50 min=0.00 callback=yes source=auto door
+[    58638.7] [24208] > door callback, fade skipped 
+[    58638.7] [24208] < door callback, fade skipped  0.0 ms
+[    58640.3] [23636] - DoorHandlePlayerTeleport (player used a load door) source=door opened
+[    58670.9] [17452] door: waiting for 0000003C in the background
+[    61672.3] [ 8500] door: NOT ready, going anyway after 3001 ms
+[    61672.3] [ 8500] ==== #1 DOOR  from [interior 0005E62F state=8]  to [none] world=0000003C  preventLoadMenu=0 skyTransition=0
+[    61672.3] [ 8500] interiors kept before: 0005E62F(state 8)
+[    61672.4] [ 8500] > HandlePositionPlayerRequest outside is not ready
+[    61674.2] [ 8500]   - ShowLoadingMenu toInterior=0 simple=0 quiet=0 loading 0->1  1.8 ms
+[    61674.8] [23636] first loading screen frame, 2.4 ms after ShowLoadingMenu
+[    61956.0] [ 8500]   > PositionPlayer exterior 0000DDC1 state=2
+[    61956.2] [ 8500]     > LeaveInterior 
+[    61956.3] [ 8500]       - ShowLoadingMenu toInterior=0 simple=0 quiet=0 loading 1->1  0.0 ms
+[    62145.6] [ 8500]       - ShowLoadingMenu toInterior=0 simple=0 quiet=0 loading 1->1  0.0 ms
+[    62197.5] [ 8500]       - waiting 52 ms: 5206 at this priority, 5263 queued in all, 0 to finish, 0 external, models done, 30 passes, 2 ms working, 0.1:3282 0.2:1873 0.4:51
+[    62348.7] [ 8500]       - waiting 203 ms: 4930 at this priority, 4987 queued in all, 0 to finish, 0 external, models done, 128 passes, 2 ms working, 0.1:3006 0.2:1873 0.4:51
+[    62500.4] [ 8500]       - waiting 355 ms: 4874 at this priority, 4931 queued in all, 0 to finish, 0 external, models done, 226 passes, 2 ms working, 0.1:2950 0.2:1873 0.4:51
+[    62650.7] [ 8500]       - waiting 505 ms: 4698 at this priority, 4755 queued in all, 0 to finish, 0 external, models done, 322 passes, 3 ms working, 0.1:2774 0.2:1873 0.4:51
+[    63651.9] [ 8500]       - waiting 1506 ms: 1928 at this priority, 1932 queued in all, 0 to finish, 0 external, models done, 971 passes, 4 ms working, 0.2:1873 0.4:55
+[    64652.2] [ 8500]       - waiting 2507 ms: 659 at this priority, 664 queued in all, 0 to finish, 0 external, models done, 1616 passes, 11 ms working, 0.2:604 0.4:55
+[    64886.4] [ 8500]       - LoadQueuedPriority(4) waited 2740.8 ms, 1649 passes, 198.0 ms working
+[    64892.5] [ 8500]     < LeaveInterior  2936.3 ms
+[    64922.5] [ 8500]     - LoadQueuedPriority(5) waited 29.3 ms, 19 passes, 0.0 ms working
+[    64926.6] [ 8500]   < PositionPlayer  2970.6 ms
+[    64929.7] [ 8500]   - ForceUpdateTextures skipped
+[    64939.8] [ 8500]   - scripts ran 10.1 ms, 0 menu updates skipped
+[    64945.7] [ 8500]   - HideLoadingMenu skipFadeUp=0 fade=-1.00 closeFader=0  5.7 ms
+[    64945.7] [ 8500]   - load took 3273.3 ms, 212 loading frames drawn, 13 replaced, 199 skipped, 0 not replaced, held frame was 1 ms old at the start
+[    64950.5] [ 8500] < HandlePositionPlayerRequest  3278.1 ms
+[    64950.5] [ 8500] ==== #1 done  player now in [exterior 0000DDC1 state=8]
+[    64950.5] [ 8500] interiors kept after: none
+[    64971.5] [23636] preload: interior 0005E62F state=0
+[    64972.0] [ 8500] FRAME GAP 3299.7 ms, includes transition #1
+[    65063.0] [38492] F4SE message: PreSaveGame
+[    65107.5] [38492] F4SE message: PostSaveGame
+[    65116.6] [38492] F4SE message: DeleteGame
+[    65137.4] [ 8180] FRAME GAP 100.9 ms
+[    67986.6] [24208] - StartLoadingScreenFade out=1 seconds=0.50 min=0.00 callback=yes source=auto door
+[    67986.6] [24208] > door callback, fade skipped 
+[    67986.6] [24208] < door callback, fade skipped  0.0 ms
+[    67989.2] [23636] - DoorHandlePlayerTeleport (player used a load door) source=door opened
+[    67989.4] [24208] ==== #2 DOOR  from [exterior 0000DDC1 state=8]  to [interior 0005E62F state=4] world=00000000  preventLoadMenu=0 skyTransition=0
+[    67989.4] [24208] interiors kept before: 0005E62F(state 4)
+[    67989.4] [24208] > HandlePositionPlayerRequest 
+[    67991.0] [24208]   - ShowLoadingMenu toInterior=1 simple=0 quiet=0 loading 0->1  1.6 ms
+[    67991.1] [24208]   > PositionPlayer interior 0005E62F state=4
+[    67991.5] [23636] first loading screen frame, 2.1 ms after ShowLoadingMenu
+[    67991.6] [24208]     > LoadInterior interior 0005E62F state=4
+[    68055.4] [24208]       - waiting 51 ms: 77 at this priority, 411 queued in all, 0 to finish, 0 external, models done, 33 passes, 0 ms working, 0.1:41 0.2:31 0.4:5
+[    68205.5] [24208]       - waiting 201 ms: 32 at this priority, 287 queued in all, 0 to finish, 0 external, models done, 129 passes, 2 ms working, 0.2:29 0.4:3
+[    68303.2] [24208]       - LoadQueuedPriority(2) waited 298.6 ms, 192 passes, 2.6 ms working
+[    68304.0] [24208]     < LoadInterior  312.4 ms
+[    68364.2] [24208]     - waiting 58 ms: 2 at this priority, 2 queued in all, 5 to finish, 0 external, models done, 25 passes, 20 ms working, 0.2:1 0.4:1
+[    68403.9] [24208]     - LoadQueuedPriority(5) waited 98.0 ms, 27 passes, 56.3 ms working
+[    68404.4] [24208]   < PositionPlayer  413.4 ms
+[    68405.3] [24208]   - ForceUpdateTextures skipped
+[    68415.4] [24208]   - scripts ran 10.0 ms, 2 menu updates skipped
+[    68423.5] [24208]   - HideLoadingMenu skipFadeUp=0 fade=-1.00 closeFader=0  8.1 ms
+[    68423.5] [24208]   - load took 434.1 ms, 27 loading frames drawn, 2 replaced, 25 skipped, 0 not replaced, held frame was 1 ms old at the start
+[    68436.5] [24208] < HandlePositionPlayerRequest  447.1 ms
+[    68436.5] [24208] ==== #2 done  player now in [interior 0005E62F state=8]
+[    68436.5] [24208] interiors kept after: 0005E62F(state 8)
+[    68455.0] [13672] FRAME GAP 465.7 ms, includes transition #2
+[    68528.9] [38492] F4SE message: PreSaveGame
+[    68566.2] [38492] F4SE message: PostSaveGame
+[    68574.0] [38492] F4SE message: DeleteGame
+[    70420.0] [24208] - StartLoadingScreenFade out=1 seconds=0.50 min=0.00 callback=yes source=auto door
+[    70420.0] [24208] > door callback, fade skipped 
+[    70420.0] [24208] < door callback, fade skipped  0.0 ms
+[    70422.1] [23636] - DoorHandlePlayerTeleport (player used a load door) source=door opened
+[    70422.4] [ 8180] ==== #3 DOOR  from [interior 0005E62F state=8]  to [none] world=0000003C  preventLoadMenu=0 skyTransition=0
+[    70422.4] [ 8180] interiors kept before: 0005E62F(state 8)
+[    70422.4] [ 8180] > HandlePositionPlayerRequest outside is ready
+[    70424.0] [ 8180]   - ShowLoadingMenu toInterior=1 simple=0 quiet=0 loading 0->1  1.6 ms
+[    70424.1] [ 8180]   > PositionPlayer exterior 0000DDC1 state=4
+[    70424.2] [ 8180]     > LeaveInterior 
+[    70424.5] [23636] first loading screen frame, 2.0 ms after ShowLoadingMenu
+[    70495.3] [ 8180]       - waiting 50 ms: 50 at this priority, 338 queued in all, 0 to finish, 0 external, models done, 33 passes, 0 ms working, 0.2:25 0.4:25
+[    70647.0] [ 8180]       - waiting 202 ms: 40 at this priority, 328 queued in all, 0 to finish, 0 external, models done, 132 passes, 1 ms working, 0.2:20 0.4:20
+[    70798.2] [ 8180]       - waiting 353 ms: 26 at this priority, 314 queued in all, 0 to finish, 0 external, models done, 229 passes, 2 ms working, 0.2:13 0.4:13
+[    70948.4] [ 8180]       - waiting 504 ms: 10 at this priority, 298 queued in all, 0 to finish, 0 external, models done, 327 passes, 3 ms working, 0.2:5 0.4:5
+[    71093.8] [ 8180]       - LoadQueuedPriority(2, lowered) waited 649.0 ms, 420 passes, 4.6 ms working
+[    71095.6] [ 8180]       - LoadQueuedPriority(2, lowered) waited 1.8 ms, 1 passes, 0.0 ms working
+[    71096.4] [ 8180]     < LeaveInterior  672.3 ms
+[    71098.6] [ 8180]     - LoadQueuedPriority(2, lowered) waited 1.5 ms, 1 passes, 0.0 ms working
+[    71102.8] [ 8180]   < PositionPlayer  678.8 ms
+[    71105.1] [ 8180]   - LoadQueuedPriority(2, lowered) waited 1.1 ms, 1 passes, 0.0 ms working
+[    71105.5] [ 8180]   - ForceUpdateTextures skipped
+[    71115.5] [ 8180]   - scripts ran 10.0 ms, 2 menu updates skipped
+[    71124.3] [ 8180]   - HideLoadingMenu skipFadeUp=0 fade=-1.00 closeFader=0  8.8 ms
+[    71124.4] [ 8180]   - load took 701.9 ms, 44 loading frames drawn, 3 replaced, 41 skipped, 0 not replaced, held frame was 2 ms old at the start
+[    71126.3] [ 8180] < HandlePositionPlayerRequest  703.8 ms
+[    71126.3] [ 8180] ==== #3 done  player now in [exterior 0000DDC1 state=8]
+[    71126.3] [ 8180] interiors kept after: 0005E62F(state 4)
+[    71147.8] [ 8180] FRAME GAP 725.3 ms, includes transition #3
+[    71216.4] [38492] F4SE message: PreSaveGame
+[    71254.3] [38492] F4SE message: PostSaveGame
+[    71261.3] [38492] F4SE message: DeleteGame
+[    79175.3] [13672] FRAME GAP 5517.4 ms
+[   106581.5] [ 8180] FRAME GAP 22973.9 ms
+[   231320.0] [ 8180] - StartLoadingScreenFade out=1 seconds=0.50 min=0.00 callback=yes source=auto door
+[   231320.0] [ 8180] > door callback, fade skipped 
+[   231320.0] [ 8180] < door callback, fade skipped  0.0 ms
+[   231322.5] [23636] - DoorHandlePlayerTeleport (player used a load door) source=door opened
+[   231322.7] [ 8180] ==== #4 DOOR  from [exterior 0000DDC1 state=8]  to [interior 0005E62F state=4] world=00000000  preventLoadMenu=0 skyTransition=0
+[   231322.8] [ 8180] interiors kept before: 0005E62F(state 4)
+[   231322.8] [ 8180] > HandlePositionPlayerRequest 
+[   231324.3] [ 8180]   - ShowLoadingMenu toInterior=1 simple=0 quiet=0 loading 0->1  1.5 ms
+[   231324.3] [ 8180]   > PositionPlayer interior 0005E62F state=4
+[   231324.8] [23636] first loading screen frame, 2.0 ms after ShowLoadingMenu
+[   231325.0] [ 8180]     > LoadInterior interior 0005E62F state=4
+[   231374.4] [ 8180]       - LoadQueuedPriority(2) waited 37.6 ms, 24 passes, 0.2 ms working
+[   231375.2] [ 8180]     < LoadInterior  50.2 ms
+[   231377.3] [ 8180]   < PositionPlayer  53.0 ms
+[   231377.7] [ 8180]   - ForceUpdateTextures skipped
+[   231387.7] [ 8180]   - scripts ran 10.0 ms, 2 menu updates skipped
+[   231401.9] [ 8180]   - HideLoadingMenu skipFadeUp=0 fade=-1.00 closeFader=0  14.1 ms
+[   231402.0] [ 8180]   - load took 79.1 ms, 4 loading frames drawn, 1 replaced, 3 skipped, 0 not replaced, held frame was 1 ms old at the start
+[   231417.9] [ 8180] < HandlePositionPlayerRequest  95.1 ms
+[   231417.9] [ 8180] ==== #4 done  player now in [interior 0005E62F state=8]
+[   231417.9] [ 8180] interiors kept after: 0005E62F(state 8)
+[   231428.2] [ 8180] FRAME GAP 105.4 ms, includes transition #4
+[   231496.2] [38492] F4SE message: PreSaveGame
+[   231535.3] [38492] F4SE message: PostSaveGame
+[   231544.1] [38492] F4SE message: DeleteGame
+[   234572.5] [ 8500] - StartLoadingScreenFade out=1 seconds=0.50 min=0.00 callback=yes source=auto door
+[   234572.5] [ 8500] > door callback, fade skipped 
+[   234572.5] [ 8500] < door callback, fade skipped  0.0 ms
+[   234574.5] [23636] - DoorHandlePlayerTeleport (player used a load door) source=door opened
+[   234603.2] [ 8180] ==== #5 DOOR  from [interior 0005E62F state=8]  to [none] world=0000003C  preventLoadMenu=0 skyTransition=0
+[   234603.2] [ 8180] interiors kept before: 0005E62F(state 8)
+[   234603.2] [ 8180] > HandlePositionPlayerRequest outside is ready
+[   234605.0] [ 8180]   - ShowLoadingMenu toInterior=1 simple=0 quiet=0 loading 0->1  1.7 ms
+[   234605.0] [ 8180]   > PositionPlayer exterior 0000DDC1 state=4
+[   234605.1] [ 8180]     > LeaveInterior 
+[   234605.5] [23636] first loading screen frame, 2.2 ms after ShowLoadingMenu
+[   234677.3] [ 8180]       - waiting 51 ms: 50 at this priority, 338 queued in all, 0 to finish, 0 external, models done, 33 passes, 0 ms working, 0.2:25 0.4:25
+[   234827.5] [ 8180]       - waiting 201 ms: 40 at this priority, 328 queued in all, 0 to finish, 0 external, models done, 130 passes, 1 ms working, 0.2:20 0.4:20
+[   234978.1] [ 8180]       - waiting 352 ms: 26 at this priority, 314 queued in all, 0 to finish, 0 external, models done, 228 passes, 2 ms working, 0.2:13 0.4:13
+[   235128.7] [ 8180]       - waiting 502 ms: 12 at this priority, 300 queued in all, 0 to finish, 0 external, models done, 326 passes, 3 ms working, 0.2:6 0.4:6
+[   235290.7] [ 8180]       - LoadQueuedPriority(2, lowered) waited 664.1 ms, 430 passes, 4.8 ms working
+[   235291.4] [ 8180]     < LeaveInterior  686.3 ms
+[   235293.6] [ 8180]     - LoadQueuedPriority(2, lowered) waited 1.5 ms, 1 passes, 0.0 ms working
+[   235297.7] [ 8180]   < PositionPlayer  692.7 ms
+[   235300.5] [ 8180]   - LoadQueuedPriority(2, lowered) waited 1.7 ms, 1 passes, 0.0 ms working
+[   235300.9] [ 8180]   - ForceUpdateTextures skipped
+[   235310.9] [ 8180]   - scripts ran 10.0 ms, 2 menu updates skipped
+[   235318.7] [ 8180]   - HideLoadingMenu skipFadeUp=0 fade=-1.00 closeFader=0  7.7 ms
+[   235318.7] [ 8180]   - load took 715.4 ms, 47 loading frames drawn, 3 replaced, 44 skipped, 0 not replaced, held frame was 30 ms old at the start
+[   235320.7] [ 8180] < HandlePositionPlayerRequest  717.4 ms
+[   235320.7] [ 8180] ==== #5 done  player now in [exterior 0000DDC1 state=8]
+[   235320.7] [ 8180] interiors kept after: 0005E62F(state 4)
+[   235335.5] [24208] FRAME GAP 732.2 ms, includes transition #5
+[   235411.7] [38492] F4SE message: PreSaveGame
+[   235448.9] [38492] F4SE message: PostSaveGame
+[   235455.8] [38492] F4SE message: DeleteGame
+[   238120.7] [33660] FRAME GAP 1695.2 ms
+[   305346.9] [13672] FRAME GAP 65689.6 ms
+[   315124.9] [ 8180] ==== #6 FAST TRAVEL  from [exterior 0000DDC1 state=8]  to [none] world=00054BD5  preventLoadMenu=0 skyTransition=0
+[   315124.9] [ 8180] interiors kept before: 0005E62F(state 4)
+[   315124.9] [ 8180] > HandlePositionPlayerRequest outside is not ready
+[   315134.7] [ 8180] F4SE message: PreSaveGame
+[   315176.0] [ 8180] F4SE message: PostSaveGame
+[   315212.7] [ 8180] F4SE message: DeleteGame
+[   315220.2] [ 8180]   - ShowLoadingMenu toInterior=0 simple=0 quiet=0 loading 0->1  1.7 ms
+[   315220.9] [23636] first loading screen frame, 2.4 ms after ShowLoadingMenu
+[   315229.8] [ 8180]   - ShowLoadingMenu toInterior=0 simple=0 quiet=0 loading 1->1  0.0 ms
+[   315343.5] [ 8180]   > PositionPlayer exterior 00054BE9 state=2
+[   315343.7] [ 8180]     > LeaveInterior 
+[   315343.8] [ 8180]       - ShowLoadingMenu toInterior=0 simple=0 quiet=0 loading 1->1  0.0 ms
+[   315526.7] [ 8180]       - ShowLoadingMenu toInterior=0 simple=0 quiet=0 loading 1->1  0.0 ms
+[   315578.0] [ 8180]       - waiting 51 ms: 731 at this priority, 942 queued in all, 0 to finish, 0 external, models done, 32 passes, 2 ms working, 0.0:2 0.1:317 0.2:390 0.4:22
+[   315728.2] [ 8180]       - waiting 201 ms: 730 at this priority, 941 queued in all, 0 to finish, 0 external, models done, 130 passes, 2 ms working, 0.0:2 0.1:316 0.2:390 0.4:22
+[   315878.3] [ 8180]       - waiting 352 ms: 724 at this priority, 935 queued in all, 0 to finish, 0 external, models done, 226 passes, 2 ms working, 0.0:2 0.1:310 0.2:390 0.4:22
+[   316029.5] [ 8180]       - waiting 503 ms: 633 at this priority, 844 queued in all, 0 to finish, 0 external, models done, 324 passes, 2 ms working, 0.0:2 0.1:216 0.2:390 0.4:25
+[   317043.3] [ 8180]       - waiting 1517 ms: 9 at this priority, 10 queued in all, 9 to finish, 0 external, models done, 853 passes, 207 ms working, 0.0:2 0.2:1 0.4:6
+[   317143.0] [ 8180]       - LoadQueuedPriority(4) waited 1616.2 ms, 877 passes, 270.9 ms working
+[   317148.5] [ 8180]     < LeaveInterior  1804.8 ms
+[   317170.5] [ 8180]     - LoadQueuedPriority(5) waited 20.4 ms, 13 passes, 0.0 ms working
+[   317174.2] [ 8180]   < PositionPlayer  1830.7 ms
+[   317195.0] [ 8180]   - LoadQueuedPriority(5) waited 9.1 ms, 6 passes, 0.5 ms working
+[   317196.1] [ 8180]   - ForceUpdateTextures skipped
+[   317696.2] [ 8180]   - scripts ran 500.0 ms, 68 menu updates skipped
+[   317702.2] [ 8180]   - HideLoadingMenu skipFadeUp=0 fade=-1.00 closeFader=0  6.0 ms
+[   317702.2] [ 8180]   - load took 2483.7 ms, 164 loading frames drawn, 10 replaced, 154 skipped, 0 not replaced, held frame was 95 ms old at the start
+[   317727.0] [ 8180] < HandlePositionPlayerRequest  2602.1 ms
+[   317727.0] [ 8180] ==== #6 done  player now in [exterior 00054BE9 state=8]
+[   317727.0] [ 8180] interiors kept after: none
+[   317749.8] [23636] preload: interior 000225EF state=0
+[   317752.7] [ 8180] FRAME GAP 2627.8 ms, includes transition #6
+[   320675.0] [23636] preload: interior 00022967 state=0
+[   342499.1] [33660] FRAME GAP 1589.7 ms
+[   348796.6] [38492] F4SE message: PreSaveGame
+[   348836.2] [38492] F4SE message: PostSaveGame
+[   348843.2] [38492] F4SE message: DeleteGame
