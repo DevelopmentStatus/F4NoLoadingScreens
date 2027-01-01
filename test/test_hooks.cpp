@@ -1,4 +1,5 @@
-// Offline check, game not running: test_hooks <Fallout4.exe> <F4NoLoadingScreens.dll>
+// Offline check, game not running: test_hooks <Fallout4.exe> <F4NoLoadingScreens.dll> [text.bin]
+//  (text.bin: for 1.10.163, whose code is encrypted on disk. Made by tools/read_running_text.py)
 //  1. maps the exe as data (none of its code runs), checks every signature and installs every detour
 //  2. checks the patched bytes lead to the replacement and the saved bytes lead back
 //  3. calls a detoured function of our own, to prove arguments and results survive
@@ -6,8 +7,6 @@
 #include "F4SE.h"
 #include "Game.h"
 #include "Hook.h"
-#include "Preload.h"
-#include "Signatures.h"
 
 #include <Windows.h>
 #include <cstdio>
@@ -40,14 +39,28 @@ int main(int argc, char** argv)
     CHECK(Hook::Init(base, 32), "Init");
 
     g_base = base;
-    for (const auto& check : Preload::kCalls)
+    if (argc > 3) {
+        constexpr std::size_t kTextSize = 0x2C0B000;
+        auto* text = reinterpret_cast<std::uint8_t*>(base + 0x1000);
+        DWORD old = 0;
+        std::FILE* file = nullptr;
+        const bool read = !fopen_s(&file, argv[3], "rb") && VirtualProtect(text, kTextSize, PAGE_EXECUTE_READWRITE, &old) &&
+            std::fread(text, 1, kTextSize, file) == kTextSize;
+        CHECK(read, "read %s", argv[3]);
+        if (file) std::fclose(file);
+        if (!read) return 1;
+    }
+    for (const auto& check : kCalls)
         CHECK(Matches(check), "call at %X", check.site);
-    CHECK(Matches({ 0x2D45E6, 0x1A86DD0 }) && Matches({ 0x2D45F7, 0x1A89630 }), "fader calls");
-    CHECK(Matches({ 0xBD75B5, 0x1A80610 }) && Matches({ 0xBD75C1, 0x1A81810 }), "loading loop calls");
-    CHECK(!std::memcmp(reinterpret_cast<const void*>(base + 0x17AF973), "\x45\x8D\x6E\x32", 4), "load sleep");
-    CHECK(!std::memcmp(reinterpret_cast<const void*>(base + 0x10EB7EB), "\xF3\x0F\x10\x0D", 4) &&
-        0x10EB7EB + 8 + Read<std::int32_t>(reinterpret_cast<const void*>(base + 0x10EB7EB), 4) == 0x2F3BB88, "script time load");
-    CHECK(Global<float>(0x2F3BB88) == 500.0f, "script time setting");
+    CHECK(Matches({ kLoadingLoop_ProcessMenuMessages - 5, kProcessMenuMessages.rva }) &&
+        Matches({ kLoadingLoop_AdvanceMenus - 5, kAdvanceMenus.rva }), "loading loop return addresses");
+    CHECK(!std::memcmp(reinterpret_cast<const void*>(base + kLoadSleep), "\x45\x8D\x6E\x32", 4), "load sleep");
+    const auto* movss = reinterpret_cast<const std::uint8_t*>(base + kScriptTimeLoad);
+    CHECK(!std::memcmp(movss, "\xF3\x0F\x10\x0D", 4) &&
+        kScriptTimeLoad + 8 + Read<std::int32_t>(movss, 4) == kSetting_fPostLoadUpdateTimeMS, "script time load");
+    CHECK(Global<float>(kSetting_fPostLoadUpdateTimeMS) == 500.0f, "script time setting");
+    CHECK(Global<float>(kSetting_fTeleportPreloadDistance) == 4096.0f && !Global<bool>(kSetting_bPreloadLinkedAreas) &&
+        Global<std::uint32_t>(kSetting_uInteriorCellBuffer) == 3, "preload settings");
     std::puts("ok functions we call are where the game calls them");
 
     for (const Target* t : kAllTargets) {
@@ -62,6 +75,13 @@ int main(int argc, char** argv)
         std::int32_t rel;
         std::memcpy(&rel, site + 1, 4);
         CHECK(site[0] == 0xE9 && Follow(site + 5 + rel) == reinterpret_cast<std::uintptr_t>(&Replacement), "%s jump", t->name);
+        if (t->ripAt) {  // must still refer to the same place from where it is now
+            std::int32_t from, to;
+            std::memcpy(&from, before + t->ripAt, 4);
+            std::memcpy(&to, original + t->ripAt, 4);
+            CHECK(original + t->ripEnd + to == site + t->ripEnd + from, "%s moved address", t->name);
+            std::memcpy(before + t->ripAt, original + t->ripAt, 4);
+        }
         CHECK(!std::memcmp(original, before, t->steal), "%s saved bytes", t->name);
         CHECK(Follow(original + t->steal) == reinterpret_cast<std::uintptr_t>(site) + t->steal, "%s return jump", t->name);
         CHECK(!std::memcmp(before + t->steal, after + t->steal, 32 - t->steal), "%s bytes past the patch", t->name);
@@ -87,16 +107,30 @@ int main(int argc, char** argv)
     HMODULE dll = LoadLibraryA(argv[2]);
     CHECK(dll, "load plugin, error %lu", GetLastError());
     if (dll) {
-        const auto* version = reinterpret_cast<const F4SE::VersionData*>(GetProcAddress(dll, "F4SEPlugin_Version"));
         const auto load = reinterpret_cast<bool (*)(const F4SE::Interface*)>(GetProcAddress(dll, "F4SEPlugin_Load"));
-        CHECK(version && load, "exports");
-        if (version && load) {
+        constexpr std::uint32_t kOther = kGameVersion == 0x010A0A30 ? 0x010B0F00 : 0x010A0A30;
+#ifdef GAME_1_10_163
+        const auto query = reinterpret_cast<bool (*)(const F4SE::Interface*, F4SE::PluginInfo*)>(GetProcAddress(dll, "F4SEPlugin_Query"));
+        const bool exports = query && load;
+#else
+        const auto* version = reinterpret_cast<const F4SE::VersionData*>(GetProcAddress(dll, "F4SEPlugin_Version"));
+        const bool exports = version && load;
+#endif
+        CHECK(exports, "exports");
+        if (exports) {
+            F4SE::Interface wrong{ 0, kOther, 0, 0, nullptr, nullptr };
+#ifdef GAME_1_10_163
+            F4SE::PluginInfo info{};
+            const F4SE::Interface right{ 0, kGameVersion, 0, 0, nullptr, nullptr };
+            CHECK(query(&right, &info) && info.infoVersion == 1 && !std::strcmp(info.name, "F4NoLoadingScreens") && info.version, "query");
+            CHECK(!query(&wrong, &info), "query must refuse another version");
+#else
             CHECK(version->dataVersion == 1 && !std::strcmp(version->name, "F4NoLoadingScreens") &&
-                  version->compatibleVersions[0] == F4SE::kRuntime_1_11_240 && !version->compatibleVersions[1], "version data");
-            F4SE::Interface wrong{ 0, 0x010A0A30, 0, 0, nullptr, nullptr };
-            CHECK(!load(&wrong), "must refuse 1.10.163");
+                  version->compatibleVersions[0] == kGameVersion && !version->compatibleVersions[1], "version data");
+#endif
+            CHECK(!load(&wrong), "must refuse another version");
             std::puts("ok plugin refuses another game version");
-            F4SE::Interface fake{ 0, F4SE::kRuntime_1_11_240, 0, 0, nullptr, nullptr };
+            F4SE::Interface fake{ 0, kGameVersion, 0, 0, nullptr, nullptr };
             CHECK(!load(&fake), "must refuse an exe whose code does not match");
             std::puts("ok plugin refuses an exe whose code does not match");
         }

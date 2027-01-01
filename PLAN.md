@@ -1,6 +1,6 @@
 # F4NoLoadingScreens: plan
 
-F4SE plugin (C++ DLL) for Fallout 4 **1.11.240**, F4SE **0.7.9**.
+F4SE plugin (C++ DLL) for Fallout 4 **1.11.240**, F4SE **0.7.9**. A second build supports **1.10.163**, F4SE **0.6.23** (section 6).
 Goal: no loading menu, no fade to black, no spinner. Gameplay continues straight through.
 
 Status: Phase 1 plugin runs in game. First log read: one save load and one door.
@@ -271,3 +271,22 @@ screens. They stay vanilla by default, with an INI switch to remove the scripted
 | Falling through an unloaded floor | Keep the engine's wait for collision and high-priority loads |
 | Game update breaks the plugin | Signature check and self-disable |
 | Save damage | Back up `Documents\My Games\Fallout4\Saves` first; test on a copy |
+
+## 6. The 1.10.163 build
+
+Same source and behaviour. What differs is in `src/Addresses_1_10_163.h` and `src/Signatures_1_10_163.h`; CMake builds it to
+`build/1.10.163/Release/`. Addresses come from the decomp and were checked against the code of the running game.
+
+- `IOManager` fields are 0x80 lower than in 1.11.240, and the handle lookup takes its arguments in the other order.
+- `ForceUpdateTextures` starts with a RIP-relative call, so `Hook::Install` adjusts the address when it moves it.
+- F4SE 0.6.23 calls `F4SEPlugin_Query`; it doesn't read `F4SEPlugin_Version`.
+- The seven `AfterLoad_*` timing hooks are left out. They only wrote to the log.
+- Steam encrypts this exe's code on disk. For the signatures and the offline check, start the game and run
+  `python tools/read_running_text.py <text.bin>`. Don't commit that file.
+
+```powershell
+.\build\Release\test_hooks_1_10_163.exe "A:\SteamLibrary\steamapps\common\Fallout 4\Fallout4.exe" .\build\1.10.163\Release\F4NoLoadingScreens.dll <text.bin>
+```
+
+**Tested so far** (`logs/1.10.163-menu-run1.log`): offline check passes, all 20 hooks install, and the start-up load to the main menu
+shows the held picture. Not yet tested: doors, fast travel, loading a save, new game.

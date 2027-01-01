@@ -8,25 +8,12 @@
 
 namespace
 {
-    constexpr std::uint32_t kLockRead = 0x1659400;      // void(BSReadWriteLock*)
-    constexpr std::uint32_t kUnlockRead = 0x16596D0;    // void(BSReadWriteLock*)
-    constexpr std::uint32_t kLookup = 0x21E490;         // TESObjectREFR**(TESObjectREFR** out, uint32* handle), adds a reference
-    constexpr std::uint32_t kGetTeleport = 0x563150;    // DoorTeleportData*(TESObjectREFR*)
-    constexpr std::uint32_t kTeleportWorld = 0x2C22F0;  // TESWorldSpace*(DoorTeleportData*)
-    constexpr std::uint32_t kTeleportPos = 0x2C2080;    // const float*(DoorTeleportData*)
-    constexpr std::uint32_t kTeleportCell = 0x2C20A0;   // TESObjectCELL*(DoorTeleportData*)
-    constexpr std::uint32_t kPreloadWorld = 0x2D5240;   // void(TES*, TESWorldSpace*, int x, int y, bool singleCell)
-    constexpr std::uint32_t kPreloadInterior = 0x2D54B0;  // void(TES*, TESObjectCELL*)
-    constexpr std::uint32_t kQueuedRefs = 0x4D9130;     // uint32(TESObjectCELL*)
-    constexpr std::uint32_t kAllCellsLoaded = 0x3684B0;  // bool(GridCellArray*), every cell around the centre is state 4
-
     constexpr std::size_t kTES_Grid = 0x18;
     constexpr std::size_t kGrid_CenterX = 0x08;
     constexpr std::size_t kGrid_CenterY = 0x0C;
     constexpr std::size_t kWorld_ParentUse = 0x88;  // bit 0x40: always centred on a fixed cell
 
     // Loaded load-door map: lock at +0, hash table at +0x10 (size +4, entries +0x20; entry: key, handle +4, next +8)
-    constexpr std::uint32_t kDoorOwner = 0x31ED418;
     constexpr std::size_t   kDoorOwner_Map = 0x150;
     constexpr std::size_t   kMap_Table = 0x10;
 
@@ -76,7 +63,10 @@ namespace
                 continue;  // empty slot
             auto  handle = Read<std::uint32_t>(entry, 4);
             void* ref = nullptr;
-            Function<void** (*)(void**, std::uint32_t*)>(kLookup)(&ref, &handle);
+            if constexpr (kLookup_HandleFirst)
+                Function<bool (*)(std::uint32_t*, void**)>(kLookup)(&handle, &ref);
+            else
+                Function<void** (*)(void**, std::uint32_t*)>(kLookup)(&ref, &handle);
             if (!ref)
                 continue;
             const float distance = Distance(ref, player);
@@ -109,12 +99,6 @@ namespace
 
     int CellCoord(float position) { return static_cast<int>(std::floor(position)) >> 12; }
 }
-
-const CallCheck Preload::kCalls[11] = {
-    { 0xD7C030, kLockRead }, { 0xD7C03E, kUnlockRead }, { 0xD84507, kLookup }, { 0xD7C1AF, kGetTeleport },
-    { 0xD7C1B7, kTeleportWorld }, { 0xD7C203, kTeleportPos }, { 0xD7C275, kTeleportCell }, { 0xD7C262, kPreloadWorld },
-    { 0xD88B21, kPreloadInterior }, { 0x2D0C85, kQueuedRefs }, { 0x2D0F05, kAllCellsLoaded },
-};
 
 bool Preload::IsReady(const void* cell)
 {

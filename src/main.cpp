@@ -11,7 +11,6 @@
 #include "Log.h"
 #include "MenuGuard.h"
 #include "Preload.h"
-#include "Signatures.h"
 
 #include <Windows.h>
 #include <intrin.h>
@@ -33,36 +32,11 @@ namespace
         int  doorScriptMs = 10;
     } g_settings;
 
-    // ---- Game data, 1.11.240 ------------------------------------------------------------
-    constexpr std::uint32_t kQuietLoading = 0x30E8947;     // while set, ShowLoadingMenu opens no menu
-    constexpr std::uint32_t kNullHandle = 0x30E5280;
-    constexpr std::uint32_t kDoorArrivalCallback = 0x46B830;
-
-    constexpr std::uint32_t kUI = 0x30E8930;
-    constexpr std::uint32_t kUIMessageQueue = 0x30E8B20;
-    constexpr std::uint32_t kRenderWindow = 0x38E13B0;     // window being drawn to
+    // ---- Game data, the same in every supported version (the rest is in Addresses.h) ------
     constexpr std::size_t   kUI_MenuMode = 0x1E0;          // number of open menus that pause the game
     constexpr std::size_t   kRenderWindow_SwapChain = 0x18;
-    constexpr std::uint32_t kRendererLock = 0x3A25D00 + 0x2590;  // CRITICAL_SECTION, held while a frame is drawn
-
-    // LoadQueuedPriority: lea r13d, [r14+32h], the 50 ms it sleeps between passes while files are still loading
-    constexpr std::uint32_t kLoadSleep = 0x17AF973;
-    // The script engine, told that the player has arrived: movss xmm1, [fPostLoadUpdateTimeMS:Papyrus]. It then does
-    // nothing but run scripts for that long (500 ms), also when they have nothing to do.
-    constexpr std::uint32_t kScriptTimeLoad = 0x10EB7EB;
     constexpr std::uint8_t  kScriptTimeLoadCode[] = { 0xF3, 0x0F, 0x10, 0x0D };
-    constexpr std::uint32_t kSetting_fPostLoadUpdateTimeMS = 0x2F3BB88;
     constexpr std::uint8_t  kLoadSleepCode[] = { 0x45, 0x8D, 0x6E, 0x32 };
-
-    // Where the loading screen's own thread handles menus: the return addresses of its two calls
-    constexpr std::uint32_t kLoadingLoop_ProcessMenuMessages = 0xBD75BA;
-    constexpr std::uint32_t kLoadingLoop_AdvanceMenus = 0xBD75C6;
-
-    // Two functions HideLoadingMenu uses to close the fader
-    constexpr std::uint32_t kFaderMenuName = 0x1A86DD0;    // const BSFixedString& ()
-    constexpr std::uint32_t kAddMessage = 0x1A89630;       // void(UIMessageQueue*, const BSFixedString&, int type)
-    constexpr CallCheck     kLoopCalls[] = { { 0xBD75B5, 0x1A80610 }, { 0xBD75C1, 0x1A81810 } };
-    constexpr CallCheck     kFaderCalls[] = { { 0x2D45E6, kFaderMenuName }, { 0x2D45F7, kAddMessage } };
     constexpr int           kMessage_Hide = 3;
 
     // PlayerCharacter::kQueuedTargetLoc (PLAYER_TARGET_LOC)
@@ -388,7 +362,7 @@ namespace
         ++watch->passes;
         if (end >= watch->nextLine) {
             watch->nextLine = end + (end - watch->start < 500.0 ? 150.0 : 1000.0);
-            const auto* buckets = Read<const std::uint32_t*>(io, 0x1448);  // 5 kinds of work for each priority
+            const auto* buckets = Read<const std::uint32_t*>(io, kIO_Buckets);
             unsigned    waiting = 0;
             char        detail[160] = "";
             int         used = 0;
@@ -397,9 +371,9 @@ namespace
                 if (buckets[i] && used < 130)
                     used += std::snprintf(detail + used, sizeof(detail) - used, " %d.%d:%u", i / 5, i % 5, buckets[i]);
             }
-            const auto external = Read<unsigned (*)()>(io, 0x1468);
+            const auto external = Read<unsigned (*)()>(io, kIO_ExternalCount);
             Log::Line("%*s- waiting %.0f ms: %u at this priority, %u queued in all, %u to finish, %u external, models %s, %u passes, %.0f ms working,%s",
-                t_depth * 2, "", end - watch->start, waiting, Read<std::uint32_t>(io, 0x14B0), Read<std::uint32_t>(io, 0x13DC),
+                t_depth * 2, "", end - watch->start, waiting, Read<std::uint32_t>(io, kIO_Queued), Read<std::uint32_t>(io, kIO_ToFinish),
                 external ? external() : 0u, secondaryDone ? "done" : "NOT done", watch->passes, watch->working, detail);
         }
         return secondaryDone;
@@ -542,6 +516,7 @@ namespace
     }
 
     // Steps between the end of file loading and HideLoadingMenu, only timed. None takes float or stack arguments.
+    // Only the 1.11.240 build has them: they are for the log and change nothing.
     template <const Target& target>
     struct Timed
     {
@@ -573,9 +548,11 @@ namespace
         HOOK(StartLoadingScreenFade), HOOK(DoorHandleOpenFinish), HOOK(DoorAutoDoorCallback),
         HOOK(DoorHandlePlayerTeleport), HOOK(EndLoadGame), HOOK(Present),
         HOOK(ForceUpdateTextures), HOOK(PreloadLinkedAreas), HOOK(UpdateQueue), HOOK(RunScripts), HOOK(ProcessMenuMessages), HOOK(AdvanceMenus),
+#ifndef GAME_1_10_163
         TIMED(AfterLoad_7FF4E0), TIMED(AfterLoad_33C6F0), TIMED(AfterLoad_4EAA30),
         TIMED(AfterLoad_2D62D0), TIMED(AfterLoad_2CEDD0), TIMED(AfterLoad_BFE9E0),
         TIMED(AfterLoad_DAA3E0),
+#endif
     };
 #undef HOOK
 #undef TIMED
@@ -627,25 +604,39 @@ namespace
     }
 }
 
+constexpr std::uint32_t kPluginVersion = 5;
+
+#ifdef GAME_1_10_163
+// F4SE 0.6.23 and older ask the plugin.
+extern "C" __declspec(dllexport) bool F4SEPlugin_Query(const F4SE::Interface* f4se, F4SE::PluginInfo* info)
+{
+    info->infoVersion = F4SE::PluginInfo::kInfoVersion;
+    info->name = "F4NoLoadingScreens";
+    info->version = kPluginVersion;
+    return !f4se->isEditor && f4se->runtimeVersion == kGameVersion;
+}
+#else
+// F4SE 0.7 and newer read this without running the plugin.
 extern "C" __declspec(dllexport) constinit F4SE::VersionData F4SEPlugin_Version = {
-    .pluginVersion = 5,
+    .pluginVersion = kPluginVersion,
     .name = "F4NoLoadingScreens",
     .author = "",
     .addressIndependence = 0,
     .structureIndependence = 0,
-    .compatibleVersions = { F4SE::kRuntime_1_11_240, 0 },
+    .compatibleVersions = { kGameVersion, 0 },
     .seVersionRequired = 0,
     .reservedNonBreaking = 0,
     .reservedBreaking = 0,
     .reserved = {},
 };
+#endif
 
 extern "C" __declspec(dllexport) bool F4SEPlugin_Load(const F4SE::Interface* f4se)
 {
     Log::Open();
     Log::Line("F4NoLoadingScreens 0.9.1, runtime %08X, F4SE %08X", f4se->runtimeVersion, f4se->f4seVersion);
 
-    if (f4se->isEditor || f4se->runtimeVersion != F4SE::kRuntime_1_11_240) {
+    if (f4se->isEditor || f4se->runtimeVersion != kGameVersion) {
         Log::Line("unsupported game version, disabled");
         return false;
     }
@@ -662,11 +653,7 @@ extern "C" __declspec(dllexport) bool F4SEPlugin_Load(const F4SE::Interface* f4s
     }
     // Safe to read only once the signatures show this is the right exe.
     if (ok) {
-        for (const auto& check : kFaderCalls)
-            ok = ok && Matches(check);
-        for (const auto& check : kLoopCalls)
-            ok = ok && Matches(check);
-        for (const auto& check : Preload::kCalls)
+        for (const auto& check : kCalls)
             ok = ok && Matches(check);
         ok = ok && !std::memcmp(reinterpret_cast<const void*>(g_base + kLoadSleep), kLoadSleepCode, sizeof(kLoadSleepCode));
         const auto* load = reinterpret_cast<const std::uint8_t*>(g_base + kScriptTimeLoad);

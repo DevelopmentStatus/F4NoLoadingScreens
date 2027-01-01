@@ -11,7 +11,7 @@ Removes Fallout 4's loading screens. No fade to black, no loading menu, no spinn
 [*]Shortens several fixed waits in the game's loading code.
 [/list]
 [size=4][b]How fast is it?[/b][/size]
-Measured on my PC (fast NVMe SSD) in one 25-minute session:
+Measured on my PC (fast NVMe SSD) in one 25-minute session on 1.11.240:
 [list]
 [*]Going inside: under 0.1 seconds for 12 of 13 doors, 0.3 seconds for the other
 [*]Going outside: usually 0.4 to 0.6 seconds, 1.1 at most (14 doors)
@@ -22,8 +22,8 @@ Your times will depend on your PC, your mods and how long you were near the door
 
 [size=4][b]Requirements[/b][/size]
 [list]
-[*]Fallout 4 version [b]1.11.240[/b]. On any other version the mod turns itself off and changes nothing.
-[*][url=https://f4se.silverlock.org/]F4SE[/url] for that game version (tested with 0.7.9)
+[*]Fallout 4 version [b]1.11.240[/b] or [b]1.10.163[/b]. Each has its own download, so pick the one for your game. With the wrong one, the mod stays off and changes nothing.
+[*][url=https://f4se.silverlock.org/]F4SE[/url] for that game version (0.7.9 for 1.11.240, 0.6.23 for 1.10.163)
 [/list]
 No plugin file (ESP/ESL), so it doesn't use a load order slot.
 

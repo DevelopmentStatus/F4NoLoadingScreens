@@ -75,8 +75,20 @@ void* Hook::Install(std::uintptr_t base, const Target& target, void* replacement
     if (disp != static_cast<std::int32_t>(disp))
         return nullptr;
 
+    std::int32_t moved = 0;
+    if (target.ripAt) {
+        std::int32_t rel32;
+        std::memcpy(&rel32, site + target.ripAt, sizeof(rel32));
+        const std::intptr_t wanted = rel32 + (site - original);
+        moved = static_cast<std::int32_t>(wanted);
+        if (wanted != moved)
+            return nullptr;
+    }
+
     WriteJmpAbs(relay, reinterpret_cast<std::uintptr_t>(replacement));
     std::memcpy(original, site, target.steal);
+    if (target.ripAt)
+        std::memcpy(original + target.ripAt, &moved, sizeof(moved));
     WriteJmpAbs(original + target.steal, reinterpret_cast<std::uintptr_t>(site) + target.steal);
 
     DWORD old = 0;

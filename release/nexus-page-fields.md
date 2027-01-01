@@ -3,10 +3,12 @@
 **Mod name:** F4NoLoadingScreens
 **Version:** 0.9.1
 **Category:** Gameplay, or Performance if it is offered
-**Summary:** Removes loading screens and fades. Areas behind nearby doors load as you walk up, so doors are close to instant. F4SE plugin for game version 1.11.240. Beta.
+**Summary:** Removes loading screens and fades. Areas behind nearby doors load as you walk up, so doors are close to instant. F4SE plugin for game versions 1.11.240 and 1.10.163. Beta.
 **Description:** paste `nexus-description.txt` into the editor's BBCode/source view
 **Main file:** `F4NoLoadingScreens-0.9.1.zip`
 **File description:** F4SE plugin and settings file. Needs Fallout 4 1.11.240 and F4SE.
+**Second main file:** `F4NoLoadingScreens-0.9.1-for-1.10.163.zip`
+**File description:** The same mod for Fallout 4 1.10.163. Needs F4SE 0.6.23.
 **Requirements:** Fallout 4 Script Extender (F4SE)
 
 **Changelog 0.9.1**

@@ -5,8 +5,6 @@
 // Unlike the game's preloader (off by default), it never throws out interiors you have visited.
 namespace Preload
 {
-    extern const CallCheck kCalls[11];
-
     // From PlayerCharacter::Update, where the game runs its own preloader.
     void Update(const void* player);
 

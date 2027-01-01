@@ -10,6 +10,8 @@ struct Target
     std::uint32_t steal;  // whole instructions moved out of the way, at least 5 bytes
     const short* sig;     // -1 = any byte
     std::size_t  sigLen;
+    std::uint32_t ripAt = 0;   // where the moved bytes hold an address relative to themselves, and
+    std::uint32_t ripEnd = 0;  // where that instruction ends. 0 = nowhere
 };
 
 namespace Hook

@@ -1,0 +1,15 @@
+[        0.7] [32812] F4NoLoadingScreens 0.9.1, runtime 010A0A30, F4SE 00060170
+[        7.2] [32812] bQuickExit=1 iDoorScriptMs=10
+[        7.3] [32812] bSkipTextureWait=1 bFastLoadLoop=1 bPreloadDoors=1 iHoldDoorMs=3000
+[        8.8] [32812] ready, 20 hooks
+[      104.2] [32812] F4SE message: PostLoad
+[      104.2] [32812] F4SE message: PostPostLoad
+[     1227.2] [32812] - ShowLoadingMenu toInterior=0 simple=1 quiet=0 loading 0->1  25.5 ms
+[     1231.1] [34708] first loading screen frame, 29.5 ms after ShowLoadingMenu
+[     1429.6] [32812] - HideLoadingMenu skipFadeUp=0 fade=-1.00 closeFader=0  185.9 ms
+[     1429.8] [32812] - load took 228.0 ms, 1 loading frames drawn, 1 replaced, 0 skipped, 0 not replaced, held frame was 563 ms old at the start
+[     3234.0] [31936] - LoadQueuedPriority(5) waited 2.5 ms, 1 passes, 1.1 ms working
+[     4693.5] [31936] F4SE message: GameDataReady
+[     4694.0] [31936] F4SE message: GameLoaded
+[     4694.0] [31936] settings: bPreloadLinkedAreas=0 fTeleportPreloadDistance=4096 uInterior Cell Buffer=6
+[     5072.0] [16552] FRAME GAP 180.0 ms
