@@ -1,6 +1,6 @@
 # What to enter on Nexus
 
-**Mod name:** F4NoLoadingScreens
+**Mod name:** No Loading Screens
 **Version:** 0.9.1
 **Category:** Gameplay, or Performance if it is offered
 **Summary:** Removes loading screens and fades. Areas behind nearby doors load as you walk up, so doors are close to instant. F4SE plugin for game versions 1.11.240 and 1.10.163. Beta.

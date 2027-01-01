@@ -1,4 +1,4 @@
-[size=5][b]NoLoadingScreens[/b][/size]
+[size=5][b]No Loading Screens[/b][/size]
 
 Removes Fallout 4's loading screens. No fade to black, no loading menu, no spinning models. Areas behind nearby doors load while you walk up to them, so going through a door is usually just a short hitch.
 
