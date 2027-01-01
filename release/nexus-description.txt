@@ -1,0 +1,58 @@
+[size=5][b]NoLoadingScreens[/b][/size]
+
+Removes Fallout 4's loading screens. No fade to black, no loading menu, no spinning models. Areas behind nearby doors load while you walk up to them, so going through a door is usually just a short hitch.
+
+[size=4][b]What it does[/b][/size]
+[list]
+[*]Hides every loading screen: doors, fast travel, loading a save and starting a new game. The last picture of the game stays on screen until the load is done.
+[*]Skips the fade to black when you use a door.
+[*]Loads the areas behind the nearest doors in the background as you get close.
+[*]If an area isn't ready when you use its door, the game keeps running for up to 3 seconds while it loads.
+[*]Shortens several fixed waits in the game's loading code.
+[/list]
+[size=4][b]How fast is it?[/b][/size]
+Measured on my PC (fast NVMe SSD) in one 25-minute session:
+[list]
+[*]Going inside: under 0.1 seconds for 12 of 13 doors, 0.3 seconds for the other
+[*]Going outside: usually 0.4 to 0.6 seconds, 1.1 at most (14 doors)
+[*]Fast travel: 1.4 to 5.4 seconds on a frozen picture (13 trips)
+[*]Loading a save: 1.8 to 4.3 seconds on a frozen picture (4 loads)
+[/list]
+Your times will depend on your PC, your mods and how long you were near the door.
+
+[size=4][b]Requirements[/b][/size]
+[list]
+[*]Fallout 4 version [b]1.11.240[/b]. On any other version the mod turns itself off and changes nothing.
+[*][url=https://f4se.silverlock.org/]F4SE[/url] for that game version (tested with 0.7.9)
+[/list]
+No plugin file (ESP/ESL), so it doesn't use a load order slot.
+
+[size=4][b]Installation[/b][/size]
+Install with your mod manager, or copy the F4SE folder into Fallout 4\Data. Start the game through F4SE.
+
+To uninstall, remove the mod. It stores nothing in your saves.
+
+[size=4][b]Optional: keep more interiors in memory[/b][/size]
+Add this to Documents\My Games\Fallout4\Fallout4Custom.ini. Interiors you visited stay loaded longer, at the cost of more memory:
+[code][General]
+uInterior Cell Buffer=6[/code]
+
+[size=4][b]Known limits[/b][/size]
+[list]
+[*]Fast travel and loading a save show a frozen picture instead of a loading screen. The game can't load ahead, because it doesn't know where you will go.
+[*]Running straight to a door can still cause a wait, because the area had no time to load.
+[*]Elevators and doors into a different world space don't load ahead.
+[*]Objects and sharp textures can appear just after you arrive.
+[/list]
+[size=4][b]Compatibility[/b][/size]
+Not tested with other mods that change loading screens or loading speed, such as High FPS Physics Fix. If another mod has already changed the same game code, this one may turn itself off. The log tells you if it did.
+
+[size=4][b]Settings and problems[/b][/size]
+Every feature has a switch in Data\F4SE\Plugins\F4NoLoadingScreens.ini.
+[list]
+[*][b]Crashes near doors:[/b] bPreloadDoors=0 and iHoldDoorMs=0
+[*][b]Falling through the ground, or big holes after going outside:[/b] bQuickExit=0
+[*][b]Quests, settlements or scripted mods misbehave after doors:[/b] iDoorScriptMs=-1
+[*][b]Textures stay blurry:[/b] bSkipTextureWait=0
+[/list]
+Made with Opus 5.6

@@ -1,0 +1,26 @@
+#pragma once
+#include <cstddef>
+#include <cstdint>
+
+// A function in the game that we detour.
+struct Target
+{
+    const char*  name;
+    std::uint32_t rva;
+    std::uint32_t steal;  // whole instructions moved out of the way, at least 5 bytes
+    const short* sig;     // -1 = any byte
+    std::size_t  sigLen;
+};
+
+namespace Hook
+{
+    // True if the bytes at base+rva are the ones the signature expects.
+    bool Matches(std::uintptr_t base, const Target& target);
+
+    // Reserves executable memory within rel32 range of the module.
+    bool Init(std::uintptr_t base, std::uint32_t maxHooks);
+
+    // Redirects the target to `replacement` and returns a pointer that calls the original,
+    // or nullptr (nothing changed) on failure.
+    void* Install(std::uintptr_t base, const Target& target, void* replacement);
+}

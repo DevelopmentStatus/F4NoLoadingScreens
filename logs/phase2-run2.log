@@ -1,0 +1,60 @@
+[        0.3] [11116] F4NoLoadingScreens phase 2 (no loading screens), runtime 010B0F00, F4SE 00070090
+[        1.6] [11116] ready, 19 hooks
+[        4.0] [11116] F4SE message: PostLoad
+[        4.0] [11116] F4SE message: PostPostLoad
+[     2220.3] [11116] - ShowLoadingMenu toInterior=0 simple=1 quiet=0 loading 0->1  3.0 ms
+[     2224.4] [33896] first loading screen frame, 7.1 ms after ShowLoadingMenu
+[     2432.9] [11116] - HideLoadingMenu skipFadeUp=0 fade=-1.00 closeFader=0  198.3 ms
+[     2432.9] [11116] - load took 215.6 ms, 1 loading frames drawn, 1 replaced, 0 not replaced, held frame was 568 ms old at the start
+[     4194.0] [27128] - LoadQueuedPriority(5) waited 2.3 ms
+[     5621.7] [27128] F4SE message: GameDataReady
+[     5622.2] [27128] F4SE message: GameLoaded
+[     5622.2] [27128] settings: bPreloadLinkedAreas=0 fTeleportPreloadDistance=4096 uInterior Cell Buffer=6
+[     7293.4] [26256] FRAME GAP 540.5 ms
+[     9575.7] [30436] FRAME GAP 135.5 ms
+[     9580.6] [ 3568] F4SE message: PreLoadGame
+[     9582.5] [ 3568] - ShowLoadingMenu toInterior=0 simple=0 quiet=0 loading 0->1  1.7 ms
+[     9583.1] [33896] first loading screen frame, 2.3 ms after ShowLoadingMenu
+[     9640.3] [ 3568] - ShowLoadingMenu toInterior=0 simple=0 quiet=0 loading 1->1  0.0 ms
+[     9834.0] [ 3568] > PositionPlayer exterior 0000DDC1 state=8
+[     9834.0] [ 3568]   > LeaveInterior 
+[    10640.1] [ 3568]   < LeaveInterior  806.1 ms
+[    10640.8] [ 3568] < PositionPlayer  806.8 ms
+[    13905.7] [ 3568] - LoadQueuedPriority(5) waited 2431.8 ms
+[    14152.5] [ 3568] F4SE message: PostLoadGame
+[    14152.6] [ 3568] > EndLoadGame 
+[    14211.3] [ 3568]   - AfterLoad_4EAA30 1.3 ms
+[    16554.3] [ 3568]   - ForceUpdateTextures 2342.9 ms
+[    16606.9] [ 3568]   - LoadQueuedPriority(5) waited 50.2 ms
+[    16661.3] [ 3568]   - HideLoadingMenu skipFadeUp=0 fade=-1.00 closeFader=0  54.3 ms
+[    16661.3] [ 3568]   - load took 7080.5 ms, 421 loading frames drawn, 421 replaced, 0 not replaced, held frame was 140 ms old at the start
+[    16685.1] [ 3568] < EndLoadGame  2532.5 ms
+[    16704.0] [ 7884] FRAME GAP 7128.3 ms
+[    18739.5] [26256] - StartLoadingScreenFade out=1 seconds=0.50 min=0.00 callback=yes source=auto door
+[    18739.5] [26256] > door callback, fade skipped 
+[    18739.5] [26256] < door callback, fade skipped  0.0 ms
+[    18741.6] [33896] - DoorHandlePlayerTeleport (player used a load door) source=door opened
+[    18769.6] [ 7884] ==== #1 DOOR  from [exterior 0000DDC1 state=8]  to [interior 0005E62F state=0] world=00000000  preventLoadMenu=0 skyTransition=0
+[    18769.6] [ 7884] > HandlePositionPlayerRequest 
+[    18771.2] [ 7884]   - ShowLoadingMenu toInterior=1 simple=0 quiet=0 loading 0->1  1.6 ms
+[    18771.2] [ 7884]   > PositionPlayer interior 0005E62F state=0
+[    18771.7] [33896] first loading screen frame, 2.0 ms after ShowLoadingMenu
+[    18771.9] [ 7884]     > LoadInterior interior 0005E62F state=0
+[    18785.4] [ 7884]       - ShowLoadingMenu toInterior=1 simple=0 quiet=0 loading 1->1  0.0 ms
+[    19559.4] [ 7884]       - LoadQueuedPriority(2) waited 757.4 ms
+[    19560.3] [ 7884]     < LoadInterior  788.4 ms
+[    21054.3] [ 7884]     - LoadQueuedPriority(5) waited 1492.1 ms
+[    21054.8] [ 7884]   < PositionPlayer  2283.6 ms
+[    21105.2] [ 7884]   - LoadQueuedPriority(5) waited 50.3 ms
+[    25753.8] [ 7884]   - ForceUpdateTextures 4648.0 ms
+[    26286.2] [ 7884]   - HideLoadingMenu skipFadeUp=0 fade=-1.00 closeFader=0  32.3 ms
+[    26286.3] [ 7884]   - load took 7516.6 ms, 451 loading frames drawn, 451 replaced, 0 not replaced, held frame was 29 ms old at the start
+[    26299.1] [ 7884] < HandlePositionPlayerRequest  7529.5 ms
+[    26299.1] [ 7884] ==== #1 done  player now in [interior 0005E62F state=8]
+[    26318.2] [30436] FRAME GAP 7548.6 ms, includes transition #1
+[    26427.5] [11116] F4SE message: PreSaveGame
+[    26465.1] [11116] F4SE message: PostSaveGame
+[    26472.5] [11116] F4SE message: DeleteGame
+[    32377.7] [11116] F4SE message: PreSaveGame
+[    32414.4] [11116] F4SE message: PostSaveGame
+[    32421.3] [11116] F4SE message: DeleteGame
