@@ -55,4 +55,8 @@ Every feature has a switch in Data\F4SE\Plugins\F4NoLoadingScreens.ini.
 [*][b]Quests, settlements or scripted mods misbehave after doors:[/b] iDoorScriptMs=-1
 [*][b]Textures stay blurry:[/b] bSkipTextureWait=0
 [/list]
+
+[size=4][b]Source code[/b][/size]
+[url=https://github.com/DevelopmentStatus/F4NoLoadingScreens]No Loading Screens on GitHub[/url]
+
 Made with Opus 5.6
