@@ -20,8 +20,8 @@ Pick the file for your game version. With the wrong one, the mod stays off and c
 
 | Fallout 4 | [F4SE](https://f4se.silverlock.org/) | File |
 |---|---|---|
-| 1.11.240 | 0.7.9 | `F4NoLoadingScreens-0.9.1-for-1.11.240.zip` ([Nexus](https://www.nexusmods.com/fallout4/mods/113662?tab=files&file_id=430773) or [GitHub](https://github.com/DevelopmentStatus/F4NoLoadingScreens/releases/tag/v0.9.1)) |
-| 1.10.163 | 0.6.23 | `F4NoLoadingScreens-0.9.1-for-1.10.163.zip` ([Nexus](https://www.nexusmods.com/fallout4/mods/113662?tab=files&file_id=430882) or [GitHub](https://github.com/DevelopmentStatus/F4NoLoadingScreens/releases/tag/v0.9.1)) |
+| 1.11.240 | 0.7.9 | `F4NoLoadingScreens-0.9.1-for-1.11.240.zip` ([Nexus](https://www.nexusmods.com/fallout4/mods/113662?tab=files) or [GitHub](https://github.com/DevelopmentStatus/F4NoLoadingScreens/releases/tag/v0.9.1)) |
+| 1.10.163 | 0.6.23 | `F4NoLoadingScreens-0.9.1-for-1.10.163.zip` ([Nexus](https://www.nexusmods.com/fallout4/mods/113662?tab=files) or [GitHub](https://github.com/DevelopmentStatus/F4NoLoadingScreens/releases/tag/v0.9.1)) |
 
 Install with your mod manager, or copy the `F4SE` folder from the zip into `Fallout 4\Data`. Start the game through F4SE. There is no ESP or ESL, and nothing is stored in your saves, so you can remove the mod at any time.
 
