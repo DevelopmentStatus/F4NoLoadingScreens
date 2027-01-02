@@ -19,6 +19,10 @@ namespace Hook
     // True if the bytes at base+rva are the ones the signature expects.
     bool Matches(std::uintptr_t base, const Target& target);
 
+    // True if another plugin already detoured the target with a 5-byte jump and the rest of the signature still
+    // matches. Install then puts the replacement in front, and "the original" is the other plugin's hook.
+    bool MatchesDetoured(std::uintptr_t base, const Target& target);
+
     // Reserves executable memory within rel32 range of the module.
     bool Init(std::uintptr_t base, std::uint32_t maxHooks);
 

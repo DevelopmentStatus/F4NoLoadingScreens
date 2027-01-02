@@ -31,7 +31,8 @@ namespace
     void Release(void* ref)
     {
         auto* object = static_cast<std::uint8_t*>(ref) + 0x20;
-        if ((InterlockedDecrement(reinterpret_cast<volatile long*>(object + 8)) & 0x3FF) == 0)
+        const std::uint32_t mask = RefCountMask();  // never 0 here, checked at startup
+        if ((static_cast<std::uint32_t>(InterlockedDecrement(reinterpret_cast<volatile long*>(object + 8))) & mask) == 0)
             (*reinterpret_cast<void (***)(void*)>(object))[1](object);
     }
 

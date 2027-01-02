@@ -292,3 +292,24 @@ Same source and behaviour. What differs is in `src/Addresses_1_10_163.h` and `sr
 
 `logs/1.10.163-play-run1.log` (6 minutes, 5 doors, 1 fast travel, 1 save load): in 0.45 and 0.10 s, out 3.3 s right after loading
 the save, then 0.70 and 0.72 s, fast travel 2.6 s, save 2.0 s. Every loading frame was covered. The new game is not in that log.
+
+## 7. Addictol (0.9.2)
+
+Addictol 1.9.0 loads before us (F4SE goes by file name) and changes code we check, so 0.9.1 turned itself off in both versions.
+
+| Addictol setting | What it changes | What we do |
+|---|---|---|
+| `bLoadQueueWait` (on) | The 50 ms load sleep becomes 1 ms, as we do | Accept 50 or 1 |
+| `bPostLoadUpdate` (on) | Hooks `RunScripts` to stop early when scripts are idle | Put our hook in front and call theirs, so `MenuGuard` covers their loop |
+| `bSaveLoadTiming` (off) | Hooks `EndLoadGame` | Leave out our hook, it only writes to the log |
+| `bRefExtended` (off, 1.11.240 only) | Handle masks across the exe, and reference counts go from 10 bits to 8 | Leave out `AfterLoad_DAA3E0`, and `Release` reads the mask from the game |
+
+Only `RunScripts` may be shared. Any other change to a function that matters still turns the plugin off.
+If we load first, Addictol sees our changes and skips its first two by itself.
+
+`test_hooks` makes these changes to the mapped exe and runs the plugin's own startup on it.
+
+**Tested in game** with Addictol 1.9.0 on its default settings (`logs/1.10.163-addictol-run1.log`, `logs/1.11.240-addictol-run1.log`):
+all hooks installed and `RunScripts` shared in both versions. One save load each, 4 and 5 doors: in 32 to 47 ms, out 0.46 to 1.13 s.
+Scripts stopped after 3 to 4 ms at most doors instead of using their 10. Every loading frame was covered.
+Not in those logs: fast travel, a new game, and Addictol's two optional settings.

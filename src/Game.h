@@ -31,6 +31,28 @@ inline bool Matches(const CallCheck& check)
     return p[0] == 0xE8 && check.site + 5 + rel == check.function;
 }
 
+// The sleep in LoadQueuedPriority: 50 ms in the game, 1 after Addictol's "Load Queue Wait" or our own change.
+// 0 if the code is not what we expect.
+inline int LoadSleepMs()
+{
+    const auto* p = reinterpret_cast<const std::uint8_t*>(g_base + kLoadSleep);  // lea r13d, [r14+ms]
+    return p[0] == 0x45 && p[1] == 0x8D && p[2] == 0x6E && (p[3] == 50 || p[3] == 1) ? p[3] : 0;
+}
+
+// The bits of a reference that hold its count. 0 if the code is not what we expect.
+// Read from the game each time: Addictol can change them after we load.
+inline std::uint32_t RefCountMask()
+{
+    constexpr std::uint32_t kNormal = 0x3FF, kAddictol = 0xFF;
+    if constexpr (kRefCountTest == 0) {
+        return kNormal;
+    } else {
+        const auto* p = reinterpret_cast<const std::uint8_t*>(g_base + kRefCountTest);
+        const auto  mask = Read<std::uint32_t>(p, 1);
+        return p[0] == 0xA9 && (mask == kNormal || mask == kAddictol) ? mask : 0;
+    }
+}
+
 // The same in every supported version.
 constexpr std::size_t kForm_Flags = 0x10;
 constexpr std::size_t kForm_ID = 0x14;

@@ -35,6 +35,7 @@ constexpr std::uint32_t kLockRead = 0x1B10930;         // void(BSReadWriteLock*)
 constexpr std::uint32_t kUnlockRead = 0x1B10BF0;       // void(BSReadWriteLock*)
 constexpr std::uint32_t kLookup = 0xAB60;              // bool(uint32* handle, TESObjectREFR** out), adds a reference
 constexpr bool          kLookup_HandleFirst = true;
+constexpr std::uint32_t kRefCountTest = 0;             // not needed, nothing changes the count's bits in this version
 constexpr std::uint32_t kGetTeleport = 0x47FC20;       // DoorTeleportData*(TESObjectREFR*)
 constexpr std::uint32_t kTeleportWorld = 0xE00D0;      // TESWorldSpace*(DoorTeleportData*)
 constexpr std::uint32_t kTeleportPos = 0xDFF90;        // const float*(DoorTeleportData*)

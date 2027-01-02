@@ -18,23 +18,49 @@ namespace
         std::memcpy(at, op, sizeof(op));
         std::memcpy(at + sizeof(op), &to, sizeof(to));
     }
+
+    // Where the jmp rel32 at `site` goes, or nullptr if there is none or it doesn't lead to code.
+    const std::uint8_t* JumpTarget(const std::uint8_t* site)
+    {
+        if (site[0] != 0xE9)
+            return nullptr;
+        std::int32_t rel;
+        std::memcpy(&rel, site + 1, sizeof(rel));
+        const std::uint8_t* to = site + 5 + rel;
+        constexpr DWORD kExecutable = PAGE_EXECUTE | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY;
+        MEMORY_BASIC_INFORMATION info{};
+        if (!VirtualQuery(to, &info, sizeof(info)) || info.State != MEM_COMMIT || !(info.Protect & kExecutable))
+            return nullptr;
+        return to;
+    }
+
+    // Compares the signature, leaving out its first `skip` bytes.
+    bool MatchesFrom(std::uintptr_t base, const Target& target, std::size_t skip)
+    {
+        const auto* p = reinterpret_cast<const std::uint8_t*>(base + target.rva);
+
+        // Don't read past the image if this is not the exe we expect.
+        MEMORY_BASIC_INFORMATION info{};
+        if (!VirtualQuery(p, &info, sizeof(info)) || info.State != MEM_COMMIT || info.AllocationBase != reinterpret_cast<void*>(base))
+            return false;
+        if (reinterpret_cast<std::uintptr_t>(p) + target.sigLen > reinterpret_cast<std::uintptr_t>(info.BaseAddress) + info.RegionSize)
+            return false;
+
+        for (std::size_t i = skip; i < target.sigLen; ++i)
+            if (target.sig[i] >= 0 && p[i] != static_cast<std::uint8_t>(target.sig[i]))
+                return false;
+        return true;
+    }
 }
 
 bool Hook::Matches(std::uintptr_t base, const Target& target)
 {
-    const auto* p = reinterpret_cast<const std::uint8_t*>(base + target.rva);
+    return MatchesFrom(base, target, 0);
+}
 
-    // Don't read past the image if this is not the exe we expect.
-    MEMORY_BASIC_INFORMATION info{};
-    if (!VirtualQuery(p, &info, sizeof(info)) || info.State != MEM_COMMIT || info.AllocationBase != reinterpret_cast<void*>(base))
-        return false;
-    if (reinterpret_cast<std::uintptr_t>(p) + target.sigLen > reinterpret_cast<std::uintptr_t>(info.BaseAddress) + info.RegionSize)
-        return false;
-
-    for (std::size_t i = 0; i < target.sigLen; ++i)
-        if (target.sig[i] >= 0 && p[i] != static_cast<std::uint8_t>(target.sig[i]))
-            return false;
-    return true;
+bool Hook::MatchesDetoured(std::uintptr_t base, const Target& target)
+{
+    return MatchesFrom(base, target, target.steal) && JumpTarget(reinterpret_cast<const std::uint8_t*>(base + target.rva));
 }
 
 bool Hook::Init(std::uintptr_t base, std::uint32_t maxHooks)
@@ -75,8 +101,13 @@ void* Hook::Install(std::uintptr_t base, const Target& target, void* replacement
     if (disp != static_cast<std::int32_t>(disp))
         return nullptr;
 
+    // Another plugin's jump: nothing to move, calling the original means going where it went.
+    const std::uint8_t* const previous = JumpTarget(site);
+    if (site[0] == 0xE9 && !previous)
+        return nullptr;
+
     std::int32_t moved = 0;
-    if (target.ripAt) {
+    if (target.ripAt && !previous) {
         std::int32_t rel32;
         std::memcpy(&rel32, site + target.ripAt, sizeof(rel32));
         const std::intptr_t wanted = rel32 + (site - original);
@@ -86,10 +117,14 @@ void* Hook::Install(std::uintptr_t base, const Target& target, void* replacement
     }
 
     WriteJmpAbs(relay, reinterpret_cast<std::uintptr_t>(replacement));
-    std::memcpy(original, site, target.steal);
-    if (target.ripAt)
-        std::memcpy(original + target.ripAt, &moved, sizeof(moved));
-    WriteJmpAbs(original + target.steal, reinterpret_cast<std::uintptr_t>(site) + target.steal);
+    if (previous) {
+        WriteJmpAbs(original, reinterpret_cast<std::uintptr_t>(previous));
+    } else {
+        std::memcpy(original, site, target.steal);
+        if (target.ripAt)
+            std::memcpy(original + target.ripAt, &moved, sizeof(moved));
+        WriteJmpAbs(original + target.steal, reinterpret_cast<std::uintptr_t>(site) + target.steal);
+    }
 
     DWORD old = 0;
     if (!VirtualProtect(site, target.steal, PAGE_EXECUTE_READWRITE, &old))

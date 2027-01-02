@@ -36,7 +36,6 @@ namespace
     constexpr std::size_t   kUI_MenuMode = 0x1E0;          // number of open menus that pause the game
     constexpr std::size_t   kRenderWindow_SwapChain = 0x18;
     constexpr std::uint8_t  kScriptTimeLoadCode[] = { 0xF3, 0x0F, 0x10, 0x0D };
-    constexpr std::uint8_t  kLoadSleepCode[] = { 0x45, 0x8D, 0x6E, 0x32 };
     constexpr int           kMessage_Hide = 3;
 
     // PlayerCharacter::kQueuedTargetLoc (PLAYER_TARGET_LOC)
@@ -533,21 +532,33 @@ namespace
     };
 
     // ---- Startup ------------------------------------------------------------------------
+    // What to do when the game's code is not the original.
+    enum class Changed
+    {
+        Refuse,  // turn the plugin off
+        Share,   // fine if another plugin hooked it: ours runs first and calls theirs
+        Skip     // only writes to the log, go on without it
+    };
+
     struct HookEntry
     {
         const Target* target;
         void*         replacement;
         void**        original;
+        Changed       changed;
     };
 
-#define HOOK(name) HookEntry{ &k##name, reinterpret_cast<void*>(&h_##name), reinterpret_cast<void**>(&o_##name) }
-#define TIMED(name) HookEntry{ &k##name, reinterpret_cast<void*>(&Timed<k##name>::Run), reinterpret_cast<void**>(&Timed<k##name>::original) }
+#define HOOK_IF(name, changed) HookEntry{ &k##name, reinterpret_cast<void*>(&h_##name), reinterpret_cast<void**>(&o_##name), changed }
+#define HOOK(name) HOOK_IF(name, Changed::Refuse)
+#define TIMED(name) HookEntry{ &k##name, reinterpret_cast<void*>(&Timed<k##name>::Run), reinterpret_cast<void**>(&Timed<k##name>::original), Changed::Skip }
     const HookEntry kHooks[] = {
         HOOK(HandlePositionPlayerRequest), HOOK(PositionPlayer), HOOK(LoadInterior), HOOK(LeaveInterior),
         HOOK(ShowLoadingMenu), HOOK(HideLoadingMenu), HOOK(LoadQueuedPriority), HOOK(LoadingMenuRender),
         HOOK(StartLoadingScreenFade), HOOK(DoorHandleOpenFinish), HOOK(DoorAutoDoorCallback),
-        HOOK(DoorHandlePlayerTeleport), HOOK(EndLoadGame), HOOK(Present),
-        HOOK(ForceUpdateTextures), HOOK(PreloadLinkedAreas), HOOK(UpdateQueue), HOOK(RunScripts), HOOK(ProcessMenuMessages), HOOK(AdvanceMenus),
+        HOOK(DoorHandlePlayerTeleport), HOOK_IF(EndLoadGame, Changed::Skip), HOOK(Present),
+        HOOK(ForceUpdateTextures), HOOK(PreloadLinkedAreas), HOOK(UpdateQueue),
+        HOOK_IF(RunScripts, Changed::Share),  // Addictol's "Post Load Update" hooks it too, to stop early when scripts are idle
+        HOOK(ProcessMenuMessages), HOOK(AdvanceMenus),
 #ifndef GAME_1_10_163
         TIMED(AfterLoad_7FF4E0), TIMED(AfterLoad_33C6F0), TIMED(AfterLoad_4EAA30),
         TIMED(AfterLoad_2D62D0), TIMED(AfterLoad_2CEDD0), TIMED(AfterLoad_BFE9E0),
@@ -555,6 +566,7 @@ namespace
 #endif
     };
 #undef HOOK
+#undef HOOK_IF
 #undef TIMED
     static_assert(std::size(kHooks) == std::size(kAllTargets));
 
@@ -593,6 +605,18 @@ namespace
         FlushInstructionCache(GetCurrentProcess(), value, 1);
     }
 
+    // F4SE 0.7 shows its own message when a plugin refuses to load. Older versions only write it to a log.
+    void TellPlayer(const F4SE::Interface* f4se)
+    {
+        if (f4se->f4seVersion < 0x00070000)
+            MessageBoxW(nullptr,
+                L"No Loading Screens is turned off, so you will see the normal loading screens.\n\n"
+                L"The game's code is not what it expects. Another mod has probably changed the same part of the game.\n\n"
+                L"Nothing was changed and it is safe to play. Details are in\n"
+                L"Documents\\My Games\\Fallout4\\F4SE\\F4NoLoadingScreens.log",
+                L"No Loading Screens", MB_OK | MB_ICONWARNING | MB_SETFOREGROUND | MB_TOPMOST);
+    }
+
     void OnMessage(F4SE::Message* message)
     {
         if (message->type < std::size(F4SE::kMessageNames))
@@ -604,7 +628,7 @@ namespace
     }
 }
 
-constexpr std::uint32_t kPluginVersion = 5;
+constexpr std::uint32_t kPluginVersion = 6;
 
 #ifdef GAME_1_10_163
 // F4SE 0.6.23 and older ask the plugin.
@@ -634,7 +658,7 @@ extern "C" __declspec(dllexport) constinit F4SE::VersionData F4SEPlugin_Version 
 extern "C" __declspec(dllexport) bool F4SEPlugin_Load(const F4SE::Interface* f4se)
 {
     Log::Open();
-    Log::Line("F4NoLoadingScreens 0.9.1, runtime %08X, F4SE %08X", f4se->runtimeVersion, f4se->f4seVersion);
+    Log::Line("F4NoLoadingScreens 0.9.2, runtime %08X, F4SE %08X", f4se->runtimeVersion, f4se->f4seVersion);
 
     if (f4se->isEditor || f4se->runtimeVersion != kGameVersion) {
         Log::Line("unsupported game version, disabled");
@@ -642,11 +666,22 @@ extern "C" __declspec(dllexport) bool F4SEPlugin_Load(const F4SE::Interface* f4s
     }
     g_base = reinterpret_cast<std::uintptr_t>(GetModuleHandleW(nullptr));
     LoadSettings();
+    Log::Line("Addictol: %s", GetModuleHandleW(L"Addictol.dll") ? "loaded before us" : "not loaded so far");
 
-    // All or nothing: check every signature before touching any code.
+    // Check every signature before touching any code. One unknown change to a function that matters turns us off.
     bool ok = true;
-    for (const auto& hook : kHooks) {
-        if (!Hook::Matches(g_base, *hook.target)) {
+    bool use[std::size(kHooks)]{};
+    for (std::size_t i = 0; i < std::size(kHooks); ++i) {
+        const auto& hook = kHooks[i];
+        use[i] = Hook::Matches(g_base, *hook.target);
+        if (use[i])
+            continue;
+        if (hook.changed == Changed::Share && Hook::MatchesDetoured(g_base, *hook.target)) {
+            Log::Line("%s is already hooked by another plugin, sharing it", hook.target->name);
+            use[i] = true;
+        } else if (hook.changed == Changed::Skip) {
+            Log::Line("%s was changed by another plugin, not timing it", hook.target->name);
+        } else {
             Log::Line("signature mismatch: %s at +%X", hook.target->name, hook.target->rva);
             ok = false;
         }
@@ -655,7 +690,7 @@ extern "C" __declspec(dllexport) bool F4SEPlugin_Load(const F4SE::Interface* f4s
     if (ok) {
         for (const auto& check : kCalls)
             ok = ok && Matches(check);
-        ok = ok && !std::memcmp(reinterpret_cast<const void*>(g_base + kLoadSleep), kLoadSleepCode, sizeof(kLoadSleepCode));
+        ok = ok && LoadSleepMs() && RefCountMask();
         const auto* load = reinterpret_cast<const std::uint8_t*>(g_base + kScriptTimeLoad);
         ok = ok && !std::memcmp(load, kScriptTimeLoadCode, sizeof(kScriptTimeLoadCode)) &&
             kScriptTimeLoad + 8 + Read<std::int32_t>(load, 4) == kSetting_fPostLoadUpdateTimeMS;
@@ -664,6 +699,7 @@ extern "C" __declspec(dllexport) bool F4SEPlugin_Load(const F4SE::Interface* f4s
     }
     if (!ok) {
         Log::Line("disabled, nothing was changed");
+        TellPlayer(f4se);
         return false;
     }
 
@@ -671,23 +707,31 @@ extern "C" __declspec(dllexport) bool F4SEPlugin_Load(const F4SE::Interface* f4s
         Log::Line("could not reserve memory near the game, disabled");
         return false;
     }
-    for (const auto& hook : kHooks) {
+    std::size_t installed = 0;
+    for (std::size_t i = 0; i < std::size(kHooks); ++i) {
+        if (!use[i])
+            continue;
+        const auto& hook = kHooks[i];
         // The original pointer is set before the game can reach the hook: plugins load on the main
         // thread before the game's own startup code runs.
         *hook.original = Hook::Install(g_base, *hook.target, hook.replacement);
         if (!*hook.original) {
             // Hooks already installed only pass calls through, so the plugin has to stay loaded.
             Log::Line("could not hook %s, continuing without it", hook.target->name);
+        } else {
+            ++installed;
         }
     }
 
-    if (g_settings.fastLoadLoop)
+    if (LoadSleepMs() == 1)
+        Log::Line("the load sleep is already 1 ms");
+    else if (g_settings.fastLoadLoop)
         ShortenLoadSleep();
 
     auto* messaging = static_cast<F4SE::Messaging*>(f4se->QueryInterface(F4SE::kInterface_Messaging));
     if (!messaging || !messaging->RegisterListener(f4se->GetPluginHandle(), "F4SE", OnMessage))
         Log::Line("no F4SE messages, continuing without them");
 
-    Log::Line("ready, %zu hooks", std::size(kHooks));
+    Log::Line("ready, %zu of %zu hooks", installed, std::size(kHooks));
     return true;
 }

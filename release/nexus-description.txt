@@ -45,7 +45,9 @@ uInterior Cell Buffer=6[/code]
 [*]Objects and sharp textures can appear just after you arrive.
 [/list]
 [size=4][b]Compatibility[/b][/size]
-Not tested with other mods that change loading screens or loading speed, such as High FPS Physics Fix. If another mod has already changed the same game code, this one may turn itself off. The log tells you if it did.
+Addictol: version 0.9.2 and newer load alongside it with its default settings.
+
+Not tested with other mods that change loading screens or loading speed, such as High FPS Physics Fix. If another mod has already changed the same game code, this one may turn itself off. You get a message if it did, and the log has the details.
 
 [size=4][b]Settings and problems[/b][/size]
 Every feature has a switch in Data\F4SE\Plugins\F4NoLoadingScreens.ini.
